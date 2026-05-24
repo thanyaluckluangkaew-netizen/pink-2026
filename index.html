@@ -1,0 +1,655 @@
+# ระบบเช็คชื่อคณะสีชมพู ปีการศึกษา 2569
+
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ระบบเช็คชื่อคณะสีชมพู 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Prompt',sans-serif;
+}
+
+body{
+  background:#ffe6f0;
+  color:#333;
+}
+
+header{
+  background:linear-gradient(135deg,#ff5fa2,#ff8ec2);
+  color:white;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+.container{
+  max-width:1400px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.topbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  align-items:center;
+  justify-content:space-between;
+}
+
+input,select,button,textarea{
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+}
+
+button{
+  cursor:pointer;
+  border:none;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:translateY(-1px);
+}
+
+.btn-green{background:#27ae60;color:white;}
+.btn-red{background:#e74c3c;color:white;}
+.btn-yellow{background:#f1c40f;color:black;}
+.btn-blue{background:#3498db;color:white;}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.stat-box{
+  background:#fff0f7;
+  border-left:8px solid #ff5fa2;
+  padding:18px;
+  border-radius:15px;
+}
+
+.table-container{
+  overflow:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:1200px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #eee;
+  text-align:center;
+}
+
+th{
+  background:#ff8ec2;
+  color:white;
+  position:sticky;
+  top:0;
+}
+
+tr.present{
+  background:#d4f8d4;
+}
+
+tr.absent{
+  background:#ffd7d7;
+}
+
+tr.leave{
+  background:#fff6c9;
+}
+
+.status-buttons{
+  display:flex;
+  gap:5px;
+  justify-content:center;
+}
+
+.note-box{
+  width:100%;
+  min-height:60px;
+}
+
+.section-title{
+  margin-bottom:15px;
+  color:#ff3f8e;
+}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+
+.summary-card{
+  background:#fff5fa;
+  border-radius:18px;
+  padding:18px;
+  border:2px solid #ffd3e5;
+}
+
+.footer{
+  text-align:center;
+  padding:30px;
+  color:#666;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ระบบเช็คชื่อคณะสีชมพู ปีการศึกษา 2569</h1>
+  <p>ระบบเช็คเขตรับผิดชอบรายวัน ตลอด 1 ภาคเรียน</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <div class="topbar">
+    <div>
+      <label>เลือกวันที่เช็คชื่อ</label><br>
+      <input type="date" id="attendanceDate">
+    </div>
+
+    <div>
+      <label>เลือกห้องเรียน</label><br>
+      <select id="classFilter"></select>
+    </div>
+
+    <div>
+      <label>ค้นหานักเรียน</label><br>
+      <input type="text" id="searchInput" placeholder="พิมพ์ชื่อหรือเลขประจำตัว">
+    </div>
+
+    <div>
+      <button class="btn-blue" onclick="saveAttendance()">💾 บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">สรุปข้อมูลประจำวัน</h2>
+
+  <div class="stats">
+    <div class="stat-box">
+      <h3>มา</h3>
+      <h2 id="presentCount">0</h2>
+    </div>
+
+    <div class="stat-box">
+      <h3>ไม่มา</h3>
+      <h2 id="absentCount">0</h2>
+    </div>
+
+    <div class="stat-box">
+      <h3>ลา</h3>
+      <h2 id="leaveCount">0</h2>
+    </div>
+
+    <div class="stat-box">
+      <h3>ยอดเงินวันนี้</h3>
+      <h2 id="moneyCount">0 บาท</h2>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">ตารางเช็คชื่อ</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>ลำดับ</th>
+          <th>ชั้น</th>
+          <th>เลขประจำตัว</th>
+          <th>ชื่อ - สกุล</th>
+          <th>สถานะ</th>
+          <th>ค่าปรับ</th>
+          <th>เวลา</th>
+          <th>บันทึกเพิ่มเติม</th>
+        </tr>
+      </thead>
+
+      <tbody id="studentTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">สรุปรายสัปดาห์ / สรุปทั้งเทอม</h2>
+  <div id="summaryContainer" class="summary-grid"></div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">ประวัติการเช็คชื่อรายวัน</h2>
+  <div id="historyContainer"></div>
+</div>
+
+</div>
+
+<div class="footer">
+  ระบบเช็คชื่อคณะสีชมพู 2569
+</div>
+
+<script>
+const students = [
+
+{class:"ม.1/4",id:"15866",name:"เด็กชายณัฐธวิทย์ คำภีระ"},
+{class:"ม.1/4",id:"15867",name:"เด็กชายทันใจ เมตตานุวัตน์"},
+{class:"ม.1/4",id:"15868",name:"เด็กชายเทวัน ลุงคำ"},
+{class:"ม.1/4",id:"15869",name:"เด็กชายธเนศพล วิญญายอง"},
+{class:"ม.1/4",id:"15870",name:"เด็กชายธีร์วศิษฐ์ สุธรรมน้อย"},
+{class:"ม.1/4",id:"15871",name:"เด็กชายธีระพล ทาสีคำ"},
+{class:"ม.1/4",id:"15872",name:"เด็กชายนัธทวัฒน์ วงค์ฟ้าเลื่อน"},
+{class:"ม.1/4",id:"15873",name:"เด็กชายปรรณพัชร์ อุปมาณ"},
+{class:"ม.1/4",id:"15874",name:"เด็กชายพีรพาส ศรีบุรี"},
+{class:"ม.1/4",id:"15875",name:"เด็กชายพีรภัทร ธารณะนฤมล"},
+{class:"ม.1/4",id:"15876",name:"เด็กชายโยธิน หลวงมูล"},
+{class:"ม.1/4",id:"15877",name:"เด็กชายรักษ์ตระกูล สร้อยสวิง"},
+{class:"ม.1/4",id:"15878",name:"เด็กชายสิทธิชนนธร จิรธรรมานุวัตร"},
+{class:"ม.1/4",id:"15879",name:"เด็กชายสิริโชค ตาแก้ว"},
+{class:"ม.1/4",id:"15880",name:"เด็กหญิงกวิสรา ทะสุใจ"},
+{class:"ม.1/4",id:"15881",name:"เด็กหญิงกัญญาภัค เดชนาลักษณ์"},
+{class:"ม.1/4",id:"15882",name:"เด็กหญิงกานต์ธิดา เมืองฉาย"},
+{class:"ม.1/4",id:"15883",name:"เด็กหญิงณัฐยา ทิศหล้า"},
+{class:"ม.1/4",id:"15884",name:"เด็กหญิงนรัฐวรรณ ปิมปา"},
+{class:"ม.1/4",id:"15885",name:"เด็กหญิงพรนลัท แสนวงค์"},
+{class:"ม.1/4",id:"15886",name:"เด็กหญิงพิชญาภา พุทธิมา"},
+{class:"ม.1/4",id:"15887",name:"เด็กหญิงพิรดาภร เขตโลก"},
+{class:"ม.1/4",id:"15888",name:"เด็กหญิงภัสรดา เทพสุวรรณ"},
+{class:"ม.1/4",id:"15889",name:"เด็กหญิงภัทรธิดา เงินดี"},
+{class:"ม.1/4",id:"15890",name:"เด็กหญิงภานุมาส ชุยอุ้ย"},
+{class:"ม.1/4",id:"15891",name:"เด็กหญิงเมธาวี ผ่านสำแดง"},
+{class:"ม.1/4",id:"15892",name:"เด็กหญิงรวิภา นากุ"},
+{class:"ม.1/4",id:"15893",name:"เด็กหญิงวิมลพรรณ จอมมณี"},
+{class:"ม.1/4",id:"15894",name:"เด็กหญิงศิริพรทิพย์ ยะกาวิน"},
+{class:"ม.1/4",id:"15895",name:"เด็กหญิงศิริภัคร์ คำพรม"},
+{class:"ม.1/4",id:"15896",name:"เด็กหญิงส้ม อาทร"},
+{class:"ม.1/4",id:"15897",name:"เด็กหญิงสุภัทชา เขตโลก"},
+{class:"ม.1/4",id:"15898",name:"เด็กหญิงอรวรรณ โปราคำ"},
+
+{class:"ม.2/5",id:"15708",name:"เด็กชายกัณฑ์อเนก จอมมณี"},
+{class:"ม.2/5",id:"15709",name:"เด็กชายณาศิส ปารมิโชค"},
+{class:"ม.2/5",id:"15710",name:"เด็กชายบุญญาฤทธิ์ บุญมา"},
+{class:"ม.2/5",id:"15711",name:"เด็กชายบุญยวีร์ วิชา"},
+{class:"ม.2/5",id:"15712",name:"เด็กชายรณกร สอนบาลี"},
+{class:"ม.2/5",id:"15714",name:"เด็กหญิงกมลพรรณ จันทร์ภา"},
+{class:"ม.2/5",id:"15715",name:"เด็กหญิงจุฑามาศ วงศ์ฝั้น"},
+{class:"ม.2/5",id:"15716",name:"เด็กหญิงชญานิศ พุทธกาล"},
+{class:"ม.2/5",id:"15717",name:"เด็กหญิงชนัฐปภา วงศ์ริยะ"},
+{class:"ม.2/5",id:"15718",name:"เด็กหญิงชลณิภา เรื่องวิไล"},
+{class:"ม.2/5",id:"15719",name:"เด็กหญิงณฐิตา -"},
+{class:"ม.2/5",id:"15720",name:"เด็กหญิงณัฐณิชา แก้วรินทร์"},
+{class:"ม.2/5",id:"15721",name:"เด็กหญิงตฤณญา ใจยะสุ"},
+{class:"ม.2/5",id:"15722",name:"เด็กหญิงทัตพิชา บุญใจ"},
+{class:"ม.2/5",id:"15723",name:"เด็กหญิงทัศนีย์ ธะณะแก้ว"},
+{class:"ม.2/5",id:"15724",name:"เด็กหญิงนวินดา ชมภูป่า"},
+{class:"ม.2/5",id:"15725",name:"เด็กหญิงบูรตา หล้ากาวี"},
+{class:"ม.2/5",id:"15726",name:"เด็กหญิงปภาวรินท์ ปันทะช้าง"},
+{class:"ม.2/5",id:"15727",name:"เด็กหญิงปรียาภรณ์ จิกยอง"},
+{class:"ม.2/5",id:"15728",name:"เด็กหญิงปัทมวรรณ ไคร้จันทร์"},
+{class:"ม.2/5",id:"15730",name:"เด็กหญิงพัชริดา ประสม"},
+{class:"ม.2/5",id:"15731",name:"เด็กหญิงพิมพิมล อภัยพงค์"},
+{class:"ม.2/5",id:"15732",name:"เด็กหญิงมณัญญา ดวงแก้ว"},
+{class:"ม.2/5",id:"15733",name:"เด็กหญิงลลิตภัทร นั้นต๊ะ"},
+{class:"ม.2/5",id:"15734",name:"เด็กหญิงวศินี ศรีมาทา"},
+{class:"ม.2/5",id:"15735",name:"เด็กหญิงสริญญา ชัยวารี"},
+{class:"ม.2/5",id:"15736",name:"เด็กหญิงอภิชญา กองนำ"},
+{class:"ม.2/5",id:"15737",name:"เด็กหญิงไอริณ หวันฮ้อ"},
+
+{class:"ม.3/1",id:"15387",name:"เด็กชายเตชิต แก้วมณี"},
+{class:"ม.3/1",id:"15388",name:"เด็กชายเทียนชัย สุขมาศรี"},
+{class:"ม.3/1",id:"15396",name:"เด็กชายวรเมตต์ เมตตานุวัตน์"},
+{class:"ม.3/1",id:"15412",name:"เด็กชายเกียรติธันต์ ทันวัน"},
+{class:"ม.3/1",id:"15416",name:"เด็กชายทินภัทร ปันย่า"},
+{class:"ม.3/1",id:"15417",name:"เด็กชายธนาธิป วงศ์ฝั้น"},
+{class:"ม.3/1",id:"15423",name:"เด็กชายภัทรปกรณ์ ก๋าใจ"},
+{class:"ม.3/1",id:"15424",name:"เด็กชายสุรวิชญ์ ต๊ะตา"},
+{class:"ม.3/1",id:"15442",name:"เด็กชายชาคฤณ ศรีสมบัติ"},
+{class:"ม.3/1",id:"15445",name:"เด็กชายตริยมงคล สุต๋า"},
+{class:"ม.3/1",id:"15447",name:"เด็กชายธีรพัฒน์ เอี่ยมละออ"},
+{class:"ม.3/1",id:"15470",name:"เด็กชายปฏิพล ยะบุญทา"},
+{class:"ม.3/1",id:"15475",name:"เด็กชายวัชรพงศ์ ตาน้อย"},
+{class:"ม.3/1",id:"15562",name:"เด็กชายพีรนัฐ ครุธโม"},
+{class:"ม.3/1",id:"15401",name:"เด็กหญิงจันจิรา จักขุเรือง"},
+{class:"ม.3/1",id:"15405",name:"เด็กหญิงธัญชนก วังเขียว"},
+{class:"ม.3/1",id:"15406",name:"เด็กหญิงธัญชนก สมจันทร์"},
+{class:"ม.3/1",id:"15435",name:"เด็กหญิงพรทิพย์ พันวัน"},
+{class:"ม.3/1",id:"15436",name:"เด็กหญิงยิ่งลักษณ์ พรมคำตัน"},
+{class:"ม.3/1",id:"15485",name:"เด็กหญิงธนภรณ์ ต๊ะอุ่น"},
+{class:"ม.3/1",id:"15491",name:"เด็กหญิงวิยะดา เดือนขาว"},
+{class:"ม.3/1",id:"15559",name:"เด็กหญิงธัญชนก ศรีใจ"},
+{class:"ม.3/1",id:"15386",name:"นายณัฐวุฒิ อินทรีย์"},
+{class:"ม.3/1",id:"15429",name:"เด็กหญิงจิรานันท์ เป็งเมืองลอง"},
+
+{class:"ม.4/2",id:"15288",name:"นายชรัณ สุริโน"},
+{class:"ม.4/2",id:"15291",name:"นายณัฐดนัย เนตรผาบ"},
+{class:"ม.4/2",id:"15293",name:"นายตั้งตระกูล สร้อยสวิง"},
+{class:"ม.4/2",id:"15300",name:"นายยุทธนา เค้ามูล"},
+{class:"ม.4/2",id:"15929",name:"นายกฤษกร ศรีอิสาณ"},
+{class:"ม.4/2",id:"15930",name:"นายเฉลิมเกียรติ วรรณภิระ"},
+{class:"ม.4/2",id:"15931",name:"นายพิพัฒน์ มูลรัตน์"},
+{class:"ม.4/2",id:"15230",name:"นางสาวกมลทิพย์ ชัยสมภาร"},
+{class:"ม.4/2",id:"15234",name:"นางสาวชณิสรา เขตโลก"},
+{class:"ม.4/2",id:"15270",name:"นางสาวณัฐนิชา ขนาดนิด"},
+{class:"ม.4/2",id:"15271",name:"นางสาวดวงกมล ตันกุย"},
+{class:"ม.4/2",id:"15274",name:"นางสาวเบญญาทิพย์ ชนะเคน"},
+{class:"ม.4/2",id:"15276",name:"นางสาวปุณฐิตา ปัญญา"},
+{class:"ม.4/2",id:"15277",name:"นางสาวผุสดี หารุคำจา"},
+{class:"ม.4/2",id:"15279",name:"นางสาวพรนภา ปินใจ"},
+{class:"ม.4/2",id:"15281",name:"นางสาวรัตติกาล มายาง"},
+{class:"ม.4/2",id:"15305",name:"นางสาวกวินทิพย์ โปธาคำ"},
+{class:"ม.4/2",id:"15306",name:"นางสาวกาญจนา ศิริหงษ์สุวรรณ"},
+{class:"ม.4/2",id:"15312",name:"นางสาวนันทาวรรณ ไชยเดช"},
+{class:"ม.4/2",id:"15313",name:"นางสาวนาราภัทร พรมชาติ"},
+{class:"ม.4/2",id:"15317",name:"นางสาวสิริยาพร สุวรรณ์"},
+{class:"ม.4/2",id:"15335",name:"นางสาวสวิชญา ลีละศรชัย"},
+{class:"ม.4/2",id:"15547",name:"นางสาวณัฏฐณิชา พูนศิริ"},
+{class:"ม.4/2",id:"15932",name:"นางสาววริศรา แซ่น้อย"},
+{class:"ม.4/2",id:"15933",name:"นางสาวหฤทัย ใจหงษ์"},
+
+{class:"ม.5/1",id:"15045",name:"นายศุภวิทย์ ไอดุ๋ง"},
+{class:"ม.5/1",id:"15076",name:"นายวีรภัทร จันทวาลย์"},
+{class:"ม.5/1",id:"15090",name:"นายกฤตติกุล นุภาเลา"},
+{class:"ม.5/1",id:"15094",name:"นายธีรเดช กันทวงศ์"},
+{class:"ม.5/1",id:"15095",name:"นายนนทกร อุปละกูล"},
+{class:"ม.5/1",id:"15098",name:"นายศุภกฤต ตระกูลน้อย"},
+{class:"ม.5/1",id:"15123",name:"นายสรศักดิ์ วงศ์ใหญ่"},
+{class:"ม.5/1",id:"15099",name:"นางสาวกุลธิดา ไชยเอก"},
+{class:"ม.5/1",id:"15100",name:"นางสาวจิรัชญา แก้วหนิ้ว"},
+{class:"ม.5/1",id:"15107",name:"นางสาวเมตตา เมตตานุวัตน์"},
+{class:"ม.5/1",id:"15109",name:"นางสาวลักยิ้ม แก้วแสง"},
+{class:"ม.5/1",id:"15114",name:"นางสาวสิริธัญญ์ หวันฮ้อ"},
+{class:"ม.5/1",id:"15118",name:"นางสาวเอิ้นขวัญ ปาสุนันท์"},
+{class:"ม.5/1",id:"15125",name:"นางสาวกัลยากรณ์ ใจแจ้"},
+{class:"ม.5/1",id:"15129",name:"นางสาวธนพร จอมเดช"},
+{class:"ม.5/1",id:"15131",name:"นางสาวธมนต์รัตน์ นันธิสิงห์"},
+{class:"ม.5/1",id:"15137",name:"นางสาวปิยะธิดา กัณฑ์ปินตา"},
+{class:"ม.5/1",id:"15138",name:"นางสาวพชรชล ชัยสมภาร"},
+{class:"ม.5/1",id:"15141",name:"นางสาวเมชญาณี ปันเมืองใจ"},
+{class:"ม.5/1",id:"15143",name:"นางสาววรวลัญช์ ติ๊บเตปิน"},
+{class:"ม.5/1",id:"15776",name:"นางสาวอรพิมล ปงปวน"}
+];
+
+const table = document.getElementById('studentTable');
+const classFilter = document.getElementById('classFilter');
+const searchInput = document.getElementById('searchInput');
+const attendanceDate = document.getElementById('attendanceDate');
+
+attendanceDate.valueAsDate = new Date();
+
+const classes = [...new Set(students.map(s=>s.class))];
+classFilter.innerHTML = `<option value="ทั้งหมด">ทุกห้อง</option>` +
+classes.map(c=>`<option value="${c}">${c}</option>`).join('');
+
+function renderTable(){
+  table.innerHTML='';
+
+  const filterClass = classFilter.value;
+  const keyword = searchInput.value.toLowerCase();
+
+  const filtered = students.filter(s=>{
+    const matchClass = filterClass==='ทั้งหมด' || s.class===filterClass;
+    const matchKeyword = s.name.toLowerCase().includes(keyword) || s.id.includes(keyword);
+    return matchClass && matchKeyword;
+  });
+
+  filtered.forEach((student,index)=>{
+
+    const tr = document.createElement('tr');
+    tr.id = `row-${student.id}`;
+
+    tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${student.class}</td>
+      <td>${student.id}</td>
+      <td style="text-align:left">${student.name}</td>
+
+      <td>
+        <div class="status-buttons">
+          <button class="btn-green" onclick="setStatus('${student.id}','มา')">มา</button>
+          <button class="btn-red" onclick="setStatus('${student.id}','ไม่มา')">ไม่มา</button>
+          <button class="btn-yellow" onclick="setStatus('${student.id}','ลา')">ลา</button>
+        </div>
+      </td>
+
+      <td id="money-${student.id}">0 บาท</td>
+      <td id="time-${student.id}">-</td>
+      <td>
+        <textarea class="note-box" id="note-${student.id}" placeholder="บันทึกเพิ่มเติม"></textarea>
+      </td>
+    `;
+
+    table.appendChild(tr);
+  });
+
+  updateSummary();
+}
+
+function setStatus(id,status){
+
+  const row = document.getElementById(`row-${id}`);
+  const moneyCell = document.getElementById(`money-${id}`);
+  const timeCell = document.getElementById(`time-${id}`);
+
+  row.classList.remove('present','absent','leave');
+
+  let fine = 0;
+
+  if(status==='มา'){
+    row.classList.add('present');
+    fine = 0;
+  }
+
+  if(status==='ไม่มา'){
+    row.classList.add('absent');
+    fine = 10;
+  }
+
+  if(status==='ลา'){
+    row.classList.add('leave');
+    fine = 0;
+  }
+
+  moneyCell.innerText = fine + ' บาท';
+  timeCell.innerText = new Date().toLocaleTimeString('th-TH');
+
+  row.dataset.status = status;
+  row.dataset.fine = fine;
+
+  updateSummary();
+}
+
+function updateSummary(){
+
+  const rows = [...document.querySelectorAll('#studentTable tr')];
+
+  let present=0;
+  let absent=0;
+  let leave=0;
+  let money=0;
+
+  rows.forEach(r=>{
+    const status = r.dataset.status;
+    const fine = Number(r.dataset.fine || 0);
+
+    if(status==='มา') present++;
+    if(status==='ไม่มา') absent++;
+    if(status==='ลา') leave++;
+
+    money += fine;
+  });
+
+  document.getElementById('presentCount').innerText = present;
+  document.getElementById('absentCount').innerText = absent;
+  document.getElementById('leaveCount').innerText = leave;
+  document.getElementById('moneyCount').innerText = money + ' บาท';
+}
+
+function saveAttendance(){
+
+  const date = attendanceDate.value;
+
+  if(!date){
+    alert('กรุณาเลือกวันที่');
+    return;
+  }
+
+  const rows = [...document.querySelectorAll('#studentTable tr')];
+
+  const data = rows.map(r=>{
+
+    const id = r.children[2].innerText;
+    const name = r.children[3].innerText;
+    const studentClass = r.children[1].innerText;
+
+    return {
+      date,
+      class:studentClass,
+      id,
+      name,
+      status:r.dataset.status || '-',
+      fine:r.dataset.fine || 0,
+      time:r.children[6].innerText,
+      note:document.getElementById(`note-${id}`).value
+    }
+  });
+
+  let allData = JSON.parse(localStorage.getItem('pinkAttendance2569')) || [];
+
+  allData = allData.filter(d=>d.date!==date);
+
+  allData.push(...data);
+
+  localStorage.setItem('pinkAttendance2569',JSON.stringify(allData));
+
+  renderHistory();
+  renderTermSummary();
+
+  alert('บันทึกข้อมูลเรียบร้อย');
+}
+
+function renderHistory(){
+
+  const container = document.getElementById('historyContainer');
+  const data = JSON.parse(localStorage.getItem('pinkAttendance2569')) || [];
+
+  const grouped = {};
+
+  data.forEach(d=>{
+    if(!grouped[d.date]) grouped[d.date] = [];
+    grouped[d.date].push(d);
+  });
+
+  container.innerHTML='';
+
+  Object.keys(grouped).sort().reverse().forEach(date=>{
+
+    const daily = grouped[date];
+
+    let totalMoney = daily.reduce((sum,d)=>sum + Number(d.fine),0);
+
+    const div = document.createElement('div');
+    div.className='summary-card';
+
+    div.innerHTML = `
+      <h3>📅 วันที่ ${date}</h3>
+      <p>จำนวนรายการ: ${daily.length} คน</p>
+      <p>ยอดเงินรวม: ${totalMoney} บาท</p>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function renderTermSummary(){
+
+  const container = document.getElementById('summaryContainer');
+  const data = JSON.parse(localStorage.getItem('pinkAttendance2569')) || [];
+
+  container.innerHTML='';
+
+  students.forEach(student=>{
+
+    const records = data.filter(d=>d.id===student.id);
+
+    const absent = records.filter(r=>r.status==='ไม่มา').length;
+    const leave = records.filter(r=>r.status==='ลา').length;
+    const present = records.filter(r=>r.status==='มา').length;
+
+    const totalFine = records.reduce((sum,r)=>sum + Number(r.fine),0);
+
+    const card = document.createElement('div');
+    card.className='summary-card';
+
+    card.innerHTML = `
+      <h3>${student.name}</h3>
+      <p><strong>ชั้น:</strong> ${student.class}</p>
+      <p>✅ มา ${present} วัน</p>
+      <p>❌ ขาด ${absent} วัน</p>
+      <p>🟡 ลา ${leave} วัน</p>
+      <p>💰 รวมค่าปรับ ${totalFine} บาท</p>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+classFilter.addEventListener('change',renderTable);
+searchInput.addEventListener('input',renderTable);
+
+renderTable();
+renderHistory();
+renderTermSummary();
+
+</script>
+</body>
+</html>
+```
+
+## วิธีใช้งาน
+
+1. เปิดเว็บไซต์ GitHub
+2. สร้าง Repository ใหม่
+3. สร้างไฟล์ชื่อ `index.html`
+4. นำโค้ดทั้งหมดไปวาง
+5. เปิด GitHub Pages
+6. เข้าใช้งานผ่านลิงก์ออนไลน์ได้ทันที
+
+## ฟีเจอร์ที่มี
+
+* เช็คชื่อรายวัน
+* เลือกวันที่ได้
+* เปลี่ยนสีแถวตามสถานะ
+* เก็บข้อมูล LocalStorage
+* สรุปเงินรายวัน
+* สรุปทั้งเทอม
+* แสดงเวลาเช็คชื่อ
+* บันทึกหมายเหตุรายคน
+* ค้นหานักเรียน
+* เลือกห้องเรียน
+* เปรียบเทียบข้อมูลทั้งเทอม
